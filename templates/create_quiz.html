@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add questions' if quiz else 'Create quiz' }} · Orion{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <a class="back-link" href="{{ url_for('faculty_dashboard') }}">← Dashboard</a>
+  <p class="eyebrow">Assessment builder</p><h1>{{ 'Add MCQs to ' ~ quiz.title if quiz else 'Create a quiz' }}</h1><p class="muted">{{ 'Add questions to this quiz. Existing questions and submissions will remain unchanged.' if quiz else 'Set the quiz details, then add one or more multiple-choice questions.' }}</p>
+</section>
+<form method="post" class="builder-form" {% if quiz %}action="{{ url_for('add_quiz_questions', quiz_id=quiz.id) }}"{% endif %}>
+  {% if not quiz %}
+  <section class="panel form-section">
+    <div class="section-heading"><div><p class="eyebrow">01 · Basics</p><h2>Quiz details</h2></div></div>
+    <div class="form-grid">
+      <label class="span-two">Quiz title<input name="title" required maxlength="160" placeholder="e.g. Agile principles check-in"></label>
+      <label>Subject<input name="subject" required maxlength="100" placeholder="e.g. Software Engineering"></label>
+      <label>Duration (minutes)<input name="duration_minutes" type="number" min="1" max="600" value="10" required></label>
+    </div>
+  </section>
+  {% endif %}
+  <section class="form-section question-section">
+    <div class="section-heading"><div><p class="eyebrow">{% if quiz %}{{ quiz.subject }}{% else %}02 · Questions{% endif %}</p><h2>Multiple-choice questions</h2></div><button class="button button-secondary" type="button" data-add-question>＋ Add question</button></div>
+    <div id="question-list">
+      <article class="panel question-editor">
+        <div class="question-editor-heading"><strong>Question <span class="question-number">1</span></strong><span class="muted">Choose the correct answer</span></div>
+        <label>Question text<textarea name="question_text" required rows="2" placeholder="Write a clear question"></textarea></label>
+        <div class="form-grid options-grid">
+          <label><span class="option-label">A</span> Option A<input name="option_a" required></label>
+          <label><span class="option-label">B</span> Option B<input name="option_b" required></label>
+          <label><span class="option-label">C</span> Option C<input name="option_c" required></label>
+          <label><span class="option-label">D</span> Option D<input name="option_d" required></label>
+        </div>
+        <div class="form-grid answer-grid">
+          <label>Correct answer<select name="correct_option" required><option value="">Select an option</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+          <label>Explanation (shown after submission)<input name="explanation" placeholder="Why is this the correct answer?"></label>
+        </div>
+      </article>
+    </div>
+    <template id="question-template">
+      <article class="panel question-editor">
+        <div class="question-editor-heading"><strong>Question <span class="question-number"></span></strong><button class="button button-quiet button-small" type="button" data-remove-question>Remove</button></div>
+        <label>Question text<textarea name="question_text" required rows="2" placeholder="Write a clear question"></textarea></label>
+        <div class="form-grid options-grid">
+          <label><span class="option-label">A</span> Option A<input name="option_a" required></label>
+          <label><span class="option-label">B</span> Option B<input name="option_b" required></label>
+          <label><span class="option-label">C</span> Option C<input name="option_c" required></label>
+          <label><span class="option-label">D</span> Option D<input name="option_d" required></label>
+        </div>
+        <div class="form-grid answer-grid">
+          <label>Correct answer<select name="correct_option" required><option value="">Select an option</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+          <label>Explanation (shown after submission)<input name="explanation" placeholder="Why is this the correct answer?"></label>
+        </div>
+      </article>
+    </template>
+  </section>
+  <div class="form-actions"><span class="muted">{% if quiz %}Questions are available to assigned students as soon as the quiz is active.{% else %}New quizzes are assigned to all students on the roster. Adjust access any time.{% endif %}</span><button class="button button-primary" type="submit">{{ 'Add questions' if quiz else 'Save quiz' }} <span aria-hidden="true">→</span></button></div>
+</form>
+{% endblock %}

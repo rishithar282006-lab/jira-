@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Faculty dashboard · Orion{% endblock %}
+{% block content %}
+<section class="dashboard-welcome faculty-welcome">
+  <div>
+    <p class="eyebrow">Faculty workspace <span class="dashboard-divider">/</span> Computer Science & Engineering</p>
+    <h1>Welcome, {{ current_user.name }}.</h1>
+    <p class="muted">Your quizzes, student access, and class performance at a glance.</p>
+  </div>
+  <div class="dashboard-actions">
+    <a class="button button-secondary" href="{{ url_for('manage_roster') }}">Manage Student Roster</a>
+    <a class="button button-primary" href="{{ url_for('create_quiz') }}">＋ Create New Quiz</a>
+  </div>
+</section>
+
+<section class="dashboard-kpis" aria-label="Faculty dashboard summary">
+  <article class="panel dashboard-kpi">
+    <span class="kpi-icon kpi-indigo" aria-hidden="true">▤</span>
+    <span class="kpi-label">Total Quizzes Created</span>
+    <strong>{{ kpis.total_quizzes }}</strong>
+    <span class="kpi-footnote">Across your assessment library</span>
+  </article>
+  <article class="panel dashboard-kpi">
+    <span class="kpi-icon kpi-emerald" aria-hidden="true">◉</span>
+    <span class="kpi-label">Active Quizzes</span>
+    <strong>{{ kpis.active_quizzes }}</strong>
+    <span class="kpi-footnote">Currently published to students</span>
+  </article>
+  <article class="panel dashboard-kpi">
+    <span class="kpi-icon kpi-amber" aria-hidden="true">✓</span>
+    <span class="kpi-label">Total Student Submissions</span>
+    <strong>{{ kpis.total_submissions }}</strong>
+    <span class="kpi-footnote">Completed exam attempts</span>
+  </article>
+  <article class="panel dashboard-kpi">
+    <span class="kpi-icon kpi-navy" aria-hidden="true">↗</span>
+    <span class="kpi-label">Class Average Score</span>
+    <strong>{{ kpis.class_average if kpis.class_average is not none else 0 }}<small>%</small></strong>
+    <span class="kpi-footnote">Average across submitted exams</span>
+  </article>
+</section>
+
+<section class="panel dashboard-section quiz-management">
+  <div class="dashboard-section-heading">
+    <div><p class="eyebrow">Assessment library</p><h2>Your quizzes</h2></div>
+    <span class="section-count">{{ quizzes|length }} total</span>
+  </div>
+  <div class="dashboard-toolbar">
+    <label class="dashboard-search">
+      <span aria-hidden="true">⌕</span>
+      <input type="search" data-dashboard-filter="faculty-quizzes" placeholder="Search quizzes by title or subject" aria-label="Search quizzes by title or subject">
+    </label>
+    <span class="muted dashboard-toolbar-note">Manage availability, questions, and results</span>
+  </div>
+  {% if quizzes %}
+    <div class="quiz-management-list" data-filter-list="faculty-quizzes">
+      {% for quiz in quizzes %}
+        <article class="faculty-quiz-row" data-filter-item data-search="{{ quiz.title }} {{ quiz.subject }}">
+          <div class="faculty-quiz-main">
+            <h3>{{ quiz.title }}</h3>
+            <span class="subject-tag">{{ quiz.subject }}</span>
+          </div>
+          <div class="faculty-quiz-detail"><span class="detail-label">Duration</span><strong>{{ quiz.duration_minutes }} mins</strong></div>
+          <div class="faculty-quiz-detail"><span class="detail-label">Questions</span><strong>{{ quiz.question_count }}</strong></div>
+          <div class="faculty-quiz-detail"><span class="detail-label">Submissions</span><strong>{{ quiz.submission_count }}</strong></div>
+          <div class="faculty-quiz-detail"><span class="detail-label">Average score</span><strong>{{ quiz.average_percentage if quiz.average_percentage is not none else 0 }}%</strong></div>
+          <div class="faculty-quiz-status">
+            <span class="status-pill {% if quiz.is_active %}status-live{% else %}status-closed{% endif %}">{{ 'Active' if quiz.is_active else 'Closed' }}</span>
+            <form method="post" action="{{ url_for('toggle_quiz_active', quiz_id=quiz.id) }}">
+              <button class="status-toggle" type="submit" aria-label="{{ 'Close' if quiz.is_active else 'Activate' }} {{ quiz.title }}">{{ 'Close' if quiz.is_active else 'Activate' }}</button>
+            </form>
+          </div>
+          <div class="faculty-quiz-actions" aria-label="Actions for {{ quiz.title }}">
+            <a class="button button-small button-secondary" href="{{ url_for('add_quiz_questions', quiz_id=quiz.id) }}">＋ Add MCQs</a>
+            <a class="button button-small button-secondary" href="{{ url_for('manage_roster') }}">Roster / Access</a>
+            <a class="button button-small button-secondary" href="{{ url_for('quiz_report', quiz_id=quiz.id) }}">Analytics Report</a>
+            <a class="button button-small button-quiet" href="{{ url_for('export_results', quiz_id=quiz.id) }}">Export CSV</a>
+          </div>
+        </article>
+      {% endfor %}
+      <p class="filter-empty muted" data-filter-empty hidden>No quizzes match your search.</p>
+    </div>
+  {% else %}
+    <div class="dashboard-empty">
+      <span class="empty-icon">✦</span><h3>No quizzes yet</h3>
+      <p>Create your first assessment to get started.</p>
+      <a class="button button-primary" href="{{ url_for('create_quiz') }}">＋ Create New Quiz</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="panel dashboard-section recent-section">
+  <div class="dashboard-section-heading">
+    <div><p class="eyebrow">Latest activity</p><h2>Recent Student Submissions</h2></div>
+    <span class="section-count">Latest 5</span>
+  </div>
+  {% if recent_submissions %}
+    <div class="table-wrap">
+      <table class="data-table dashboard-table">
+        <thead><tr><th>Student</th><th>USN</th><th>Quiz</th><th>Score</th><th>Percentage</th><th>Submitted</th></tr></thead>
+        <tbody>
+          {% for item in recent_submissions %}
+            {% set percent = (100 * item.score / item.total_questions)|round(1) if item.total_questions else 0 %}
+            <tr>
+              <td><strong>{{ item.student_name }}</strong></td>
+              <td>{{ item.usn }}</td>
+              <td>{{ item.quiz_title }}</td>
+              <td><strong>{{ item.score }} / {{ item.total_questions }}</strong></td>
+              <td><span class="score-pill {% if percent >= 75 %}score-good{% elif percent >= 50 %}score-mid{% else %}score-low{% endif %}">{{ percent }}%</span></td>
+              <td>{{ item.submitted_at|replace('T', ' ')|truncate(19, True, '') }} UTC</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="dashboard-empty dashboard-empty-compact"><p>No student submissions yet. Completed attempts will appear here.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F8FAFC">
+  <title>{% block title %}Orion Quiz Portal{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">O</span><span>Orion Exam Portal <small>BGSCET</small></span></a>
+    {% if current_user %}
+      <nav class="top-nav" aria-label="Main navigation">
+        {% if current_user.role == 'faculty' %}
+          <a class="nav-quick-link" href="{{ url_for('faculty_dashboard') }}">Dashboard</a>
+          <a class="nav-quick-link" href="{{ url_for('manage_roster') }}">Student roster</a>
+        {% else %}
+          <a class="nav-quick-link" href="{{ url_for('student_dashboard') }}">My quizzes</a>
+        {% endif %}
+        <span class="nav-user">{{ current_user.name }}</span>
+        <span class="role-badge">{{ 'Faculty' if current_user.role == 'faculty' else 'Student' }}</span>
+        <form action="{{ url_for('logout') }}" method="post"><button class="button button-quiet button-small" type="submit">Logout</button></form>
+      </nav>
+    {% endif %}
+  </header>
+  <main class="page-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" role="status">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">BGS College of Engineering and Technology · Agile mini-project · Orion / SCRUM</footer>
+</body>
+</html>

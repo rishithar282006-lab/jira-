@@ -1,0 +1,77 @@
+{
+  "project": {
+    "name": "Online Quiz / Exam Portal",
+    "product_name": "Orion",
+    "jira_project_space": "Orion",
+    "jira_project_key": "SCRUM",
+    "institution": "BGS College of Engineering and Technology (BGSCET)",
+    "program": "Computer Science Engineering",
+    "semester": 5,
+    "project_type": "Agile mini-project",
+    "guide": "Mrs. Pratyaksha S"
+  },
+  "team": [
+    {
+      "name": "Rishitha R",
+      "role": "Product Owner",
+      "contributions": "Authored Epics SCRUM-5, SCRUM-6, SCRUM-7, all 12 User Stories, acceptance criteria, and backlog priorities"
+    },
+    {
+      "name": "Harini S",
+      "role": "Scrum Master & Tester",
+      "contributions": "Managed Sprints 1 and 2, test cases, QA verification, and logged/verified Bug SCRUM-32"
+    },
+    {
+      "name": "Revaa M",
+      "role": "Developer",
+      "contributions": "Implemented all modules and database schemas, sub-tasks SCRUM-26 to SCRUM-31, and the server-side timer fix for SCRUM-32"
+    }
+  ],
+  "technology": {
+    "backend": "Python 3 with Flask",
+    "database": "SQLite",
+    "frontend": "HTML5, CSS3, Vanilla JavaScript, and Jinja2",
+    "authentication": "Session-based roles with Werkzeug password hashing",
+    "csv_export": "Python csv module",
+    "tests": "pytest"
+  },
+  "seeded_demo": {
+    "faculty_email": "faculty@bgscet.ac.in",
+    "faculty_name": "Prof. Pratyaksha S",
+    "quiz_title": "5th Sem Software Engineering & Agile Fundamentals",
+    "quiz_duration_minutes": 10,
+    "question_count": 10,
+    "assigned_student_usns": [
+      "1BG23CS001",
+      "1BG23CS002",
+      "1BG23CS003"
+    ]
+  },
+  "jira": {
+    "epics": ["SCRUM-5", "SCRUM-6", "SCRUM-7"],
+    "user_stories": [
+      "SCRUM-8",
+      "SCRUM-9",
+      "SCRUM-10",
+      "SCRUM-11",
+      "SCRUM-12",
+      "SCRUM-13",
+      "SCRUM-14",
+      "SCRUM-15",
+      "SCRUM-16",
+      "SCRUM-17",
+      "SCRUM-18",
+      "SCRUM-19"
+    ],
+    "quiz_subtasks": [
+      "SCRUM-26",
+      "SCRUM-27",
+      "SCRUM-28",
+      "SCRUM-29",
+      "SCRUM-30",
+      "SCRUM-31"
+    ],
+    "timer_bug": "SCRUM-32",
+    "sample_seed": "SCRUM-4"
+  }
+}

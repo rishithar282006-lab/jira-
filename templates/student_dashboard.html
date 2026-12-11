@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Student dashboard · Orion{% endblock %}
+{% block content %}
+<section class="student-profile-banner">
+  <div class="student-avatar" aria-hidden="true">{{ current_user.name.split(' ')[0][0] }}{{ current_user.name.split(' ')[-1][0] }}</div>
+  <div class="student-profile-copy">
+    <p class="eyebrow">Student workspace</p>
+    <h1>Welcome back, {{ current_user.name }}.</h1>
+    <div class="student-identity"><span>{{ current_user.usn }}</span><span>{{ current_user.email }}</span></div>
+  </div>
+  <div class="profile-note"><span class="profile-note-mark">✦</span><span>Your next step starts with one question.</span></div>
+</section>
+
+<section class="dashboard-kpis student-kpis" aria-label="Student performance summary">
+  <article class="panel dashboard-kpi">
+    <span class="kpi-icon kpi-indigo" aria-hidden="true">▤</span>
+    <span class="kpi-label">Assigned Quizzes</span>
+    <strong>{{ kpis.assigned }}</strong>
+    <span class="kpi-footnote">Available in your workspace</span>
+  </article>
+  <article class="panel dashboard-kpi">
+    <span class="kpi-icon kpi-amber" aria-hidden="true">◷</span>
+    <span class="kpi-label">Pending / Upcoming</span>
+    <strong>{{ kpis.pending }}</strong>
+    <span class="kpi-footnote">Ready when you are</span>
+  </article>
+  <article class="panel dashboard-kpi">
+    <span class="kpi-icon kpi-emerald" aria-hidden="true">✓</span>
+    <span class="kpi-label">Completed Quizzes</span>
+    <strong>{{ kpis.completed }}</strong>
+    <span class="kpi-footnote">Submitted attempts</span>
+  </article>
+  <article class="panel dashboard-kpi average-kpi">
+    <span class="kpi-icon kpi-navy" aria-hidden="true">↗</span>
+    <span class="kpi-label">Average Score</span>
+    <strong>{{ kpis.average_percentage }}<small>%</small></strong>
+    <div class="performance-progress" role="progressbar" aria-label="Average score" aria-valuenow="{{ kpis.average_percentage }}" aria-valuemin="0" aria-valuemax="100">
+      <span style="width: {{ [kpis.average_percentage, 100]|min }}%"></span>
+    </div>
+  </article>
+</section>
+
+<section class="section-block dashboard-quiz-section">
+  <div class="dashboard-section-heading student-section-heading">
+    <div><p class="eyebrow">Your learning plan</p><h2>Assigned quizzes</h2></div>
+    <span class="section-count">{{ quizzes|length }} available</span>
+  </div>
+  {% if quizzes %}
+    <div class="student-quiz-grid">
+      {% for quiz in quizzes %}
+        <article class="panel student-dashboard-card">
+          <div class="student-card-top">
+            <span class="subject-tag">{{ quiz.subject }}</span>
+            {% if quiz.attempt_status == 'submitted' %}
+              <span class="status-pill status-done">Completed</span>
+            {% elif quiz.attempt_status == 'in_progress' %}
+              <span class="status-pill status-in-progress">In Progress — Resume</span>
+            {% else %}
+              <span class="status-pill status-available">Available · Not started</span>
+            {% endif %}
+          </div>
+          <h3>{{ quiz.title }}</h3>
+          <div class="student-quiz-meta">
+            <span><strong>{{ quiz.question_count }}</strong> MCQs · {{ quiz.question_count }} questions</span>
+            <span>{{ quiz.duration_minutes }} mins</span>
+            <span><strong>{{ quiz.question_count }}</strong> total marks</span>
+          </div>
+          <div class="student-card-footer">
+            {% if quiz.attempt_status == 'submitted' %}
+              <a class="button button-secondary student-quiz-cta" href="{{ url_for('scorecard', attempt_id=quiz.attempt_id) }}">View Scorecard &amp; Explanations <span aria-hidden="true">→</span></a>
+            {% elif quiz.attempt_status == 'in_progress' %}
+              <a class="button button-resume student-quiz-cta" href="{{ url_for('take_exam', quiz_id=quiz.id) }}">Resume Exam <span class="remaining-chip">Time Remaining {{ quiz.remaining_display }}</span></a>
+            {% else %}
+              <a class="button button-primary student-quiz-cta" href="{{ url_for('take_exam', quiz_id=quiz.id) }}">Start Exam <span class="sr-only">Start quiz</span><span aria-hidden="true">→</span></a>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="panel dashboard-empty">
+      <span class="empty-icon">◎</span><h3>No quizzes assigned yet</h3>
+      <p>Your faculty member will add available assessments here.</p>
+    </div>
+  {% endif %}
+</section>
+
+<section class="panel dashboard-section history-section">
+  <div class="dashboard-section-heading">
+    <div><p class="eyebrow">Keep track of your progress</p><h2>Completed Exam History</h2></div>
+    <span class="section-count">{{ history|length }} completed</span>
+  </div>
+  {% if history %}
+    <div class="table-wrap">
+      <table class="data-table dashboard-table history-table">
+        <thead><tr><th>Quiz</th><th>Subject</th><th>Marks Obtained</th><th>Percentage</th><th>Submitted</th><th></th></tr></thead>
+        <tbody>
+          {% for attempt in history %}
+            {% set percent = (100 * attempt.score / attempt.total_questions)|round(1) if attempt.total_questions else 0 %}
+            <tr>
+              <td><strong>{{ attempt.quiz_title }}</strong></td>
+              <td><span class="subject-tag">{{ attempt.subject }}</span></td>
+              <td><strong>{{ attempt.score }} / {{ attempt.total_questions }}</strong></td>
+              <td><span class="score-pill {% if percent >= 75 %}score-good{% elif percent >= 50 %}score-mid{% else %}score-low{% endif %}">{{ percent }}%</span></td>
+              <td>{{ attempt.submitted_at|replace('T', ' ')|truncate(19, True, '') }} UTC</td>
+              <td><a class="text-link" href="{{ url_for('scorecard', attempt_id=attempt.attempt_id) }}">View Scorecard →</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="dashboard-empty dashboard-empty-compact"><p>Your submitted exams and scorecards will appear here.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }} · Orion exam{% endblock %}
+{% block content %}
+<section class="exam-topbar">
+  <div><p class="eyebrow">{{ quiz.subject }} · Timed assessment</p><h1>{{ quiz.title }}</h1></div>
+  <div class="timer-card" data-exam-timer data-remaining="{{ remaining_seconds }}"><span class="timer-label">Time remaining</span><strong data-timer-display>--:--</strong></div>
+</section>
+<div class="exam-layout" data-exam data-attempt-id="{{ attempt.id }}" data-save-url="{{ url_for('save_attempt', attempt_id=attempt.id) }}" data-submit-url="{{ url_for('submit_attempt', attempt_id=attempt.id) }}" data-score-url="{{ url_for('scorecard', attempt_id=attempt.id) }}" data-answers='{{ answers|tojson }}' data-flagged='{{ flagged|tojson }}'>
+  <aside class="panel question-sidebar">
+    <div class="sidebar-title"><strong>Questions</strong><span class="muted"><span data-answered-count>0</span> / {{ questions|length }} answered</span></div>
+    <div class="question-palette" aria-label="Question navigation">
+      {% for question in questions %}<button type="button" class="palette-button" data-question-index="{{ loop.index0 }}" aria-label="Go to question {{ loop.index }}">{{ loop.index }}</button>{% endfor %}
+    </div>
+    <div class="palette-legend"><span><i class="legend-dot answered-dot"></i> Answered</span><span><i class="legend-dot flagged-dot"></i> Review</span></div>
+    <p class="save-status" data-save-status>Answers save automatically.</p>
+  </aside>
+  <section class="panel exam-question-card">
+    {% for question in questions %}
+      <article class="exam-question" data-question-panel="{{ loop.index0 }}" {% if not loop.first %}hidden{% endif %}>
+        <div class="question-progress"><span>Question {{ loop.index }} of {{ questions|length }}</span><span class="subject-tag">{{ quiz.subject }}</span></div>
+        <h2>{{ question.question_text }}</h2>
+        <fieldset class="answer-options">
+          <legend class="sr-only">Choose one answer</legend>
+          {% for letter, option in [('A', question.option_a), ('B', question.option_b), ('C', question.option_c), ('D', question.option_d)] %}
+            <label class="answer-option"><input type="radio" name="answer-{{ question.id }}" value="{{ letter }}" data-question-id="{{ question.id }}"><span class="option-key">{{ letter }}</span><span>{{ option }}</span></label>
+          {% endfor %}
+        </fieldset>
+        <button type="button" class="flag-button" data-flag-question="{{ loop.index0 }}" aria-pressed="false">⚑ <span>Mark for review</span></button>
+      </article>
+    {% endfor %}
+    <div class="exam-controls">
+      <button type="button" class="button button-secondary" data-previous>← Previous</button>
+      <button type="button" class="button button-secondary" data-next>Next →</button>
+      <button type="button" class="button button-primary submit-button" data-submit-exam>Submit quiz</button>
+    </div>
+    <p class="exam-error" data-exam-error role="alert" hidden></p>
+  </section>
+</div>
+<div class="modal-backdrop" data-submit-modal hidden>
+  <div class="panel confirm-modal" role="dialog" aria-modal="true" aria-labelledby="submit-title">
+    <p class="eyebrow">Ready to finish?</p><h2 id="submit-title">Submit your quiz?</h2>
+    <p class="muted">You have answered <strong data-modal-answered>0</strong> of {{ questions|length }} questions. You cannot change answers after submitting.</p>
+    <div class="modal-actions"><button class="button button-secondary" type="button" data-cancel-submit>Keep working</button><button class="button button-primary" type="button" data-confirm-submit>Submit answers</button></div>
+  </div>
+</div>
+{% endblock %}

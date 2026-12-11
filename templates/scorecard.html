@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Your scorecard · Orion{% endblock %}
+{% block content %}
+<section class="score-hero">
+  <p class="eyebrow">Assessment complete</p><h1>Your scorecard</h1><p class="muted">{{ quiz.title }} · Submitted {{ attempt.submitted_at|replace('T', ' ')|truncate(19, True, '') }} UTC</p>
+  <div class="score-ring"><strong>{{ attempt.score or 0 }}<small> / {{ questions|length }}</small></strong><span>{{ percentage }}% score</span></div>
+  <a class="button button-primary" href="{{ url_for('student_dashboard') }}">Back to my quizzes</a>
+</section>
+<section class="section-block score-review">
+  <div class="section-heading"><div><p class="eyebrow">Review & learn</p><h2>Answers and explanations</h2></div></div>
+  {% for question in questions %}
+    {% set selected = answers.get(question.id|string) %}
+    <article class="panel review-card">
+      <div class="review-heading"><span class="question-counter">Question {{ loop.index }}</span><span class="status-pill {% if selected == question.correct_option %}status-done{% else %}status-muted{% endif %}">{{ 'Correct' if selected == question.correct_option else ('Unanswered' if not selected else 'Incorrect') }}</span></div>
+      <h3>{{ question.question_text }}</h3>
+      <div class="review-answers">
+        {% for letter, option in [('A', question.option_a), ('B', question.option_b), ('C', question.option_c), ('D', question.option_d)] %}
+          <div class="review-option {% if letter == question.correct_option %}review-correct{% elif letter == selected %}review-incorrect{% endif %}">
+            <span class="option-key">{{ letter }}</span><span>{{ option }}</span>
+            {% if letter == question.correct_option %}<span class="answer-note">Correct answer</span>{% elif letter == selected %}<span class="answer-note">Your answer</span>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      {% if question.explanation %}<div class="explanation"><strong>Explanation</strong><p>{{ question.explanation }}</p></div>{% endif %}
+    </article>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Student roster · Orion{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <a class="back-link" href="{{ url_for('faculty_dashboard') }}">← Dashboard</a>
+  <p class="eyebrow">Faculty workspace</p><h1>Student roster & access</h1>
+  <p class="muted">Enroll students and choose which quizzes each student can access.</p>
+</section>
+<section class="panel form-section roster-add">
+  <div class="section-heading"><div><p class="eyebrow">Roster</p><h2>Add a student</h2></div><span class="muted">{{ students|length }} enrolled</span></div>
+  <form method="post" class="form-grid roster-form">
+    <label>Name<input name="student_name" required placeholder="Student name"></label>
+    <label>Email<input name="student_email" type="email" required placeholder="student@bgscet.ac.in"></label>
+    <label>USN<input name="student_usn" required placeholder="1BG23CS000"></label>
+    <label>Initial password<input name="student_password" type="password" minlength="8" required></label>
+    <div class="span-two form-actions"><span class="muted">The student can change this password from the sign-in page.</span><button class="button button-secondary" type="submit">Add student</button></div>
+  </form>
+</section>
+<section class="panel form-section access-section">
+  <div class="section-heading"><div><p class="eyebrow">Permissions</p><h2>Quiz access</h2></div></div>
+  {% if quizzes and students %}
+    <form method="post">
+      <div class="table-wrap"><table class="data-table access-table">
+        <thead><tr><th>Student</th>{% for quiz in quizzes %}<th>{{ quiz.title }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for student in students %}<tr><td><strong>{{ student.name }}</strong><small>{{ student.usn }} · {{ student.email }}</small></td>
+          {% for quiz in quizzes %}<td><label class="checkbox-cell"><input type="checkbox" name="quiz_{{ quiz.id }}" value="{{ student.id }}" {% if (quiz.id, student.id) in assignments %}checked{% endif %} aria-label="Allow {{ student.name }} to access {{ quiz.title }}"><span>Allowed</span></label></td>{% endfor %}
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      <div class="form-actions"><span class="muted">Uncheck a student to revoke access.</span><button class="button button-primary" type="submit">Save permissions</button></div>
+    </form>
+  {% elif not students %}
+    <p class="muted">Add students to the roster before assigning quiz access.</p>
+  {% else %}
+    <p class="muted">Create a quiz to configure student access.</p>
+  {% endif %}
+</section>
+{% endblock %}
